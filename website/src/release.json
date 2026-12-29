@@ -1,16 +1,1 @@
-{
-  "release": {
-    "version": "0.1.1",
-    "date": "2026-12-29",
-    "files": {
-      "linux-x86_64": {
-        "name": "ziellos-0.1.1-linux-x86_64.tar.gz",
-        "size": 28257450
-      },
-      "windows-x86_64": {
-        "name": "ziellos-0.1.1-windows-x86_64.zip",
-        "size": 31302309
-      }
-    }
-  }
-}
+{ "release": { "version": "0.1.2", "date": "2026-12-29", "files": { "linux-x86_64": { "name": "ziellos-0.1.2-linux-x86_64.tar.gz", "size": 28402974 }, "windows-x86_64": { "name": "ziellos-0.1.2-windows-x86_64.zip", "size": 31422237 } } } }
