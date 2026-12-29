@@ -1,5 +1,5 @@
 ---
-import { address, builds, release as latest, releasesPage } from "../release";
+import { address, builds, command, release as latest, releasesPage } from "../release";
 
 const release = latest;
 
@@ -21,6 +21,10 @@ const day = (date: string) =>
           </li>
         ))}
       </ul>
+      <div class="install">
+        <p>Or install it from a terminal:</p>
+        <button type="button" title="Copy"><code>{command}</code></button>
+      </div>
       <p class="note" />
       <dl>
         <div><dt>Processor</dt><dd>Intel Core or Ryzen, 2015+</dd></div>
@@ -33,11 +37,19 @@ const day = (date: string) =>
           const box = document.currentScript.parentElement;
           const list = box.querySelector(".builds");
           const note = box.querySelector(".note");
+          const line = box.querySelector(".install button");
+          line.addEventListener("click", () =>
+            navigator.clipboard.writeText(line.textContent).then(() => {
+              line.dataset.copied = "";
+              setTimeout(() => delete line.dataset.copied, 1500);
+            }),
+          );
           const hints = navigator.userAgentData;
           const agent = navigator.userAgent;
           const recommend = (system, missing) => {
             for (const item of list.children) item.toggleAttribute("data-recommended", item.dataset.system === system);
             box.toggleAttribute("data-chosen", Boolean(system));
+            box.toggleAttribute("data-linux", system === "linux");
             if (system) list.prepend(list.querySelector("[data-recommended]"));
             note.textContent = missing ? `There is no build for ${missing}.` : "";
           };

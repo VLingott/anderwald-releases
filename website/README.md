@@ -18,11 +18,15 @@ The first build encodes all pictures and takes about half a minute; later ones r
 
 The files lie in the releases of the public repository named by `REPOSITORY` in `src/release.ts`. The site only links to them. Visitors never call the GitHub API, because the data of the current release is part of the site:
 
-1. Publish the release with the tag `v<version>` and the files `ziellos-<version>-windows-x86_64.zip`, `ziellos-<version>-linux-x86_64.tar.gz` and `SHA256SUMS`.
+1. Publish the release with the tag `v<version>` and the files `ziellos-<version>-windows-x86_64-setup.exe`, `ziellos-<version>-windows-x86_64.zip`, `ziellos-<version>-linux-x86_64.tar.gz` and `SHA256SUMS`.
 2. Fill in `src/release.json` in the form of `src/release.sample.json`: version (`1.2.3`), date (`YYYY-MM-DD`), and name and size in bytes of both packages. `{ "release": null }` means "not released yet".
 3. Build and upload.
 
 The build stops if a name does not match the version or a size is not a positive number. It does not check that the files are on GitHub. The sample is read only by `dev:sample`, never by a build.
+
+## Installing
+
+The button for Windows gives the setup program. The zip stays among the files of the release. `public/install.sh` installs the newest release on Linux for one user, without root: program in `~/.local/opt/ziellos`, a command in `~/.local/bin`, an entry and an icon for the menu. It checks the SHA-256 sum, the processor and the needed libraries first and says what is missing. `sh -s -- --remove` takes it away again; worlds stay. It needs glibc 2.35 or later. Alpine and NixOS are told to use an FHS environment.
 
 ## Upload
 

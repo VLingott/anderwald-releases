@@ -3,10 +3,12 @@ import sample from "./release.sample.json";
 
 const REPOSITORY = "VLingott/ziellos-releases";
 
+export const command = "curl -fsSL https://some.engineer/install.sh | sh";
+
 export const releasesPage = `https://github.com/${REPOSITORY}/releases`;
 
 export const builds = [
-  { id: "windows-x86_64", system: "windows", label: "Windows", ending: "zip" },
+  { id: "windows-x86_64-setup", system: "windows", label: "Windows", ending: "exe" },
   { id: "linux-x86_64", system: "linux", label: "Linux", ending: "tar.gz" },
 ] as const;
 
