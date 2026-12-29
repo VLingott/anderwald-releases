@@ -1,0 +1,47 @@
+---
+import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
+
+interface Props {
+  src: ImageMetadata;
+  tall?: ImageMetadata;
+  alt: string;
+  sizes?: string;
+  eager?: boolean;
+}
+const { src, tall, alt, sizes = "100vw", eager = false } = Astro.props;
+
+const WIDTHS = [640, 960, 1440, 1920, 2560, 3840];
+const encode = (picture: ImageMetadata, format: "avif" | "webp") =>
+  getImage({
+    src: picture,
+    format,
+    quality: format === "avif" ? 62 : 80,
+    widths: [...WIDTHS.filter((width) => width < picture.width), picture.width],
+  });
+
+const PHONE = "(max-aspect-ratio: 4/5)";
+const [avif, webp, tallAvif, tallWebp] = await Promise.all([
+  encode(src, "avif"),
+  encode(src, "webp"),
+  tall && encode(tall, "avif"),
+  tall && encode(tall, "webp"),
+]);
+---
+
+<picture>
+  {tallAvif && <source media={PHONE} type="image/avif" srcset={tallAvif.srcSet.attribute} sizes={sizes} />}
+  {tallWebp && <source media={PHONE} type="image/webp" srcset={tallWebp.srcSet.attribute} sizes={sizes} />}
+  <source type="image/avif" srcset={avif.srcSet.attribute} sizes={sizes} />
+  <img
+    src={webp.srcSet.values[2]?.url ?? webp.src}
+    srcset={webp.srcSet.attribute}
+    sizes={sizes}
+    width={src.width}
+    height={src.height}
+    alt={alt}
+    loading={eager ? "eager" : "lazy"}
+    fetchpriority={eager ? "high" : "auto"}
+    decoding="async"
+  />
+</picture>

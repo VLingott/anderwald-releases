@@ -1,0 +1,68 @@
+---
+import { address, builds, release as latest, releasesPage } from "../release";
+
+const release = latest;
+
+const megabytes = (size: number) => `${Math.round(size / 1e6)} MB`;
+const day = (date: string) =>
+  new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+---
+
+{
+  release ? (
+    <div class="downloads">
+      <ul class="builds">
+        {builds.map(({ id, system, label }) => (
+          <li data-system={system}>
+            <a class="build" href={address(release, release.files[id])}>
+              <span>Download for {label}</span>
+              <small>{megabytes(release.files[id].size)}</small>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="note" />
+      <dl>
+        <div><dt>Processor</dt><dd>Intel Core or Ryzen, 2015+</dd></div>
+      </dl>
+      <p class="tiny">
+        {release.version}, <time datetime={release.date}>{day(release.date)}</time> <a href={releasesPage}>All builds</a>
+      </p>
+      <script is:inline>
+        {
+          const box = document.currentScript.parentElement;
+          const list = box.querySelector(".builds");
+          const note = box.querySelector(".note");
+          const hints = navigator.userAgentData;
+          const agent = navigator.userAgent;
+          const recommend = (system, missing) => {
+            for (const item of list.children) item.toggleAttribute("data-recommended", item.dataset.system === system);
+            box.toggleAttribute("data-chosen", Boolean(system));
+            if (system) list.prepend(list.querySelector("[data-recommended]"));
+            note.textContent = missing ? `There is no build for ${missing}.` : "";
+          };
+          const touch = /Android|iPhone|iPad|iPod|Mobile/.test(agent) || (/Mac/.test(agent) && navigator.maxTouchPoints > 1);
+          if (touch) recommend(null, "phones and tablets");
+          else if (/Mac/.test(agent)) recommend(null, "Mac");
+          else if (/aarch64|arm64|armv\d/i.test(`${agent} ${navigator.platform}`)) recommend(null, "ARM processors");
+          else if (/Windows/.test(agent)) recommend("windows");
+          else if (/Linux/.test(agent)) recommend("linux");
+          else recommend(null, "this system");
+          if (!touch && hints && /Windows|Linux/.test(hints.platform))
+            hints.getHighEntropyValues(["architecture"]).then(
+              ({ architecture }) => architecture === "arm" && recommend(null, "ARM processors"),
+              () => {},
+            );
+        }
+      </script>
+    </div>
+  ) : (
+    <div class="downloads">
+      <p class="waiting">Not released yet</p>
+      <dl>
+        <div><dt>Systems</dt><dd>Windows, Linux</dd></div>
+        <div><dt>Processor</dt><dd>Intel Core or Ryzen, 2015+</dd></div>
+      </dl>
+    </div>
+  )
+}

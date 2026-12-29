@@ -1,0 +1,218 @@
+---
+import "@fontsource/jersey-10/latin-400.css";
+import "@fontsource/kalam/latin-400.css";
+import "@fontsource/kalam/latin-700.css";
+import Downloads from "../components/Downloads.astro";
+import Page from "../components/Page.astro";
+import Seasons from "../components/Seasons.astro";
+import Shot from "../components/Shot.astro";
+import forest from "../pictures/forest.webp";
+import lantern from "../pictures/lantern.webp";
+import map from "../pictures/map.webp";
+import moor from "../pictures/moor.webp";
+import pond from "../pictures/pond.webp";
+import snow from "../pictures/snow.webp";
+
+const scenes = [
+  { src: pond, focus: 60, alt: "White water lilies on a clear blue pond in the morning mist, with reeds at the bank." },
+  { src: forest, focus: 70, alt: "Low sun shines through a forest of orange and red trees." },
+  { src: lantern, focus: 48, alt: "A traveler with hat, red coat and lantern stands on a village path under the stars." },
+  { src: snow, focus: 66, alt: "A village of thatched houses below snow, on a round piece of land in a pale sky." },
+  { src: moor, focus: 55, alt: "Rays of sun fall between old, bent oaks on a misty moor." },
+  { src: map, focus: 68, alt: "The map of the game, drawn like ink and watercolor: a village with paths, streams and autumn woods." },
+];
+---
+
+<Page color="#dfe0cf">
+  <main>
+    <div class="scenes">
+      <Seasons />
+      {scenes.map(({ src, focus, alt }) => (
+        <div class="scene" style={`--focus:${focus}%`}>
+          <Shot src={src} alt={alt} sizes="max(100vw, 178svh)" />
+        </div>
+      ))}
+    </div>
+    <div class="over">
+      <div class="scrap">
+        <div class="paper">
+          <h1>Ziellos</h1>
+          <Downloads />
+        </div>
+      </div>
+    </div>
+  </main>
+</Page>
+
+<style>
+  main {
+    --ink: #3a3029;
+    --night: #1d2747;
+    display: grid;
+    overflow-x: clip;
+    color: var(--ink);
+    font-family: Kalam, cursive;
+  }
+  .scenes,
+  .over {
+    grid-area: 1 / 1;
+  }
+  .scenes {
+    display: grid;
+    grid-auto-rows: max(100svh, 480px);
+  }
+  .scene :global(img) {
+    object-position: var(--focus) 50%;
+  }
+  .over {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: grid;
+    align-items: center;
+    align-self: start;
+    justify-self: start;
+    min-height: 100svh;
+    padding: 20px clamp(20px, 3.2vw, 90px);
+  }
+  .scrap {
+    width: 22.5em;
+    font-size: clamp(15px, 0.75vw + 6px, 28px);
+    filter: drop-shadow(0 2px 1px rgb(58 48 41 / 0.35)) drop-shadow(0 12px 18px rgb(40 40 50 / 0.35));
+    transform: rotate(-1.2deg);
+  }
+  .paper {
+    display: grid;
+    gap: 0.9em;
+    padding: 2.3em 2em 2em;
+    background: linear-gradient(115deg, #f6ecd5, #efe1c3 60%, #e9d8b6);
+    line-height: 1.4;
+    clip-path: polygon(
+      0.8% 1.4%, 6% 0.5%, 13% 1.7%, 21% 0.4%, 30% 1.2%, 38% 0.2%, 47% 1.5%, 56% 0.6%, 66% 1.6%, 75% 0.3%, 84% 1.3%, 92% 0.4%, 99.2% 1.5%,
+      98.2% 9%, 99.7% 17%, 98.5% 26%, 99.6% 35%, 98.3% 44%, 99.8% 54%, 98.6% 63%, 99.6% 73%, 98.2% 82%, 99.7% 91%, 98.8% 98.8%,
+      91% 99.7%, 83% 98.4%, 74% 99.8%, 64% 98.7%, 55% 99.6%, 45% 98.3%, 36% 99.7%, 27% 98.6%, 18% 99.8%, 9% 98.5%, 1.2% 99.4%,
+      0.2% 91%, 1.7% 82%, 0.4% 72%, 1.5% 62%, 0.2% 52%, 1.6% 42%, 0.3% 32%, 1.4% 22%, 0.2% 11%
+    );
+  }
+  h1 {
+    font-family: "Jersey 10", monospace;
+    font-size: 7.2em;
+    font-weight: 400;
+    line-height: 0.66;
+  }
+  .paper :global(.downloads) {
+    display: grid;
+    gap: 0.5em;
+  }
+  .paper :global(.builds) {
+    display: grid;
+    justify-items: start;
+    gap: 0.6em;
+    margin-bottom: 0.3em;
+  }
+  .paper :global(.build) {
+    --step: 5px;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.6em;
+    padding: 0.35em 0.9em 0.4em;
+    color: #ffe9cf;
+    background: var(--night);
+    font-family: "Jersey 10", monospace;
+    font-size: 1.6em;
+    line-height: 1.15;
+    text-decoration: none;
+    clip-path: polygon(
+      0 var(--step), var(--step) var(--step), var(--step) 0,
+      calc(100% - var(--step)) 0, calc(100% - var(--step)) var(--step), 100% var(--step),
+      100% calc(100% - var(--step)), calc(100% - var(--step)) calc(100% - var(--step)), calc(100% - var(--step)) 100%,
+      var(--step) 100%, var(--step) calc(100% - var(--step)), 0 calc(100% - var(--step))
+    );
+  }
+  .paper :global(.downloads:not([data-chosen]) .builds) {
+    justify-items: stretch;
+  }
+  .paper :global(.downloads:not([data-chosen]) .build) {
+    display: flex;
+    justify-content: space-between;
+  }
+  .paper :global(.build:hover),
+  .paper :global(.build:focus-visible) {
+    background: #35467a;
+    outline-offset: -8px;
+  }
+  .paper :global(.build small) {
+    font-size: 0.72em;
+  }
+  .paper :global([data-chosen] li:not([data-recommended]) .build) {
+    padding: 0 0.1em;
+    color: var(--night);
+    background: none;
+    clip-path: none;
+    font-size: 1.25em;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    outline-offset: 2px;
+  }
+  .paper :global(.waiting) {
+    color: var(--night);
+    font-size: 1.6em;
+    font-weight: 700;
+  }
+  .paper :global(.note) {
+    font-weight: 700;
+  }
+  .paper :global(dl) {
+    margin-top: 0.3em;
+  }
+  .paper :global(dl div) {
+    display: flex;
+    justify-content: space-between;
+    gap: 1em;
+    padding: 0.42em 0.1em 0.2em;
+    border-top: 1.5px dashed rgb(58 48 41 / 0.4);
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .paper :global(.tiny) {
+    display: flex;
+    gap: 0.35em;
+    color: #6b5a48;
+    font-size: 0.78em;
+    white-space: nowrap;
+  }
+  .paper :global(.tiny a) {
+    margin-left: auto;
+  }
+  .paper :global(dt) {
+    color: #6b5a48;
+  }
+  @media (max-aspect-ratio: 4/5) {
+    main {
+      display: block;
+      position: relative;
+    }
+    .scenes {
+      grid-template-rows: 58svh max(86svh, 660px);
+      grid-auto-rows: 72svh;
+    }
+    .over {
+      position: absolute;
+      top: 45svh;
+      right: 0;
+      left: 0;
+      display: block;
+      min-height: 0;
+      padding: 0 14px;
+    }
+    .scrap {
+      width: 22em;
+      max-width: 100%;
+      font-size: clamp(13px, 4.2vw, 21px);
+      margin: auto;
+    }
+    .paper {
+      padding: 1.7em 1.4em 1.5em;
+    }
+  }
+</style>

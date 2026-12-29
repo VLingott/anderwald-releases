@@ -1,0 +1,21 @@
+{
+  "name": "ziellos-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "dev:sample": "SAMPLE_RELEASE=1 astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource/jersey-10": "^6.0.0",
+    "@fontsource/kalam": "^6.0.0",
+    "astro": "^7.5.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.12",
+    "typescript": "^6"
+  }
+}
