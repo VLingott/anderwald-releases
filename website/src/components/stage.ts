@@ -177,21 +177,13 @@ export async function stage(main: HTMLElement) {
   let season = 0;
   const viewAt = (step: number, season: number): View => {
     const first = seasons.length;
+    const image = step ? first + step - 1 : season;
     if (!tall.matches) {
-      const half = { image: step ? first + step - 1 : season, top: 0, bottom: 1 };
+      const half = { image, top: 0, bottom: 1 };
       return { step, border: 9, upper: half, lower: half };
     }
-    const pond = first;
-    if (!step)
-      return { step, border: 0.56, upper: { image: season, top: 0, bottom: 0.52 }, lower: { image: pond, top: 0.46, bottom: 1 } };
-    const upper = first + 2 * step - 1;
-    const pair = upper + 1 < shots.length ? [upper, upper + 1] : [pond, upper];
-    return {
-      step,
-      border: 0.5,
-      upper: { image: pair[0], top: 0, bottom: 0.6 },
-      lower: { image: pair[1], top: 0.4, bottom: 1 },
-    };
+    const behind = first + (step % (shots.length - first));
+    return { step, border: 0.56, upper: { image, top: 0, bottom: step ? 0.62 : 0.52 }, lower: { image: behind, top: 0.46, bottom: 1 } };
   };
   const wanted = () => viewAt(step(), season);
   const load = (view: View) => Promise.all([picture(view.upper.image), picture(view.lower.image)]);
@@ -249,9 +241,9 @@ export async function stage(main: HTMLElement) {
   const keepNear = () => {
     const now = step();
     const views = [shown, viewAt(now, season)];
-    if (now > 0) views.push(viewAt(now - 1, season));
-    else views.push(viewAt(now, following(season)));
-    if (now < last()) views.push(viewAt(now + 1, season));
+    views.push(viewAt(now === 0 ? last() : now - 1, season));
+    views.push(viewAt(now === last() ? 0 : now + 1, season));
+    if (now === 0) views.push(viewAt(now, following(season)));
     const near = new Set(views.flatMap(({ upper, lower }) => [upper.image, lower.image]));
     for (const [index, found] of pictures)
       if (!near.has(index)) {
@@ -291,7 +283,10 @@ export async function stage(main: HTMLElement) {
         if (!same(goal, wanted())) continue;
         next = goal;
         nextPictures = ready;
-        backwards = next.step < shown.step;
+        backwards = next.step !== shown.step && (main.dataset.direction
+          ? main.dataset.direction === "-1"
+          : next.step < shown.step);
+        delete main.dataset.direction;
         turn = (turn + 1) % 97;
         if (!calm.matches) await cross();
         shown = next;

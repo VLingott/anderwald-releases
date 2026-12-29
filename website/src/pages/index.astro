@@ -8,23 +8,13 @@ import Page from "../components/Page.astro";
 import Seasons from "../components/Seasons.astro";
 import Shot from "../components/Shot.astro";
 import bridge from "../pictures/bridge.webp";
-import forest from "../pictures/forest.webp";
-import lantern from "../pictures/lantern.webp";
-import map from "../pictures/map.webp";
-import moor from "../pictures/moor.webp";
 import pond from "../pictures/pond.webp";
-import snow from "../pictures/snow.webp";
 import village from "../pictures/village.webp";
 
 const scenes = [
-  { src: village, focus: 52, center: 55, alt: "Trodden lanes connect thatched houses in an autumn village." },
-  { src: bridge, focus: 52, center: 55, alt: "A wooden bridge with railings crosses a blue stream in an autumn forest." },
   { src: pond, focus: 60, center: 50, alt: "White water lilies on a clear blue pond in the morning mist, with reeds at the bank." },
-  { src: forest, focus: 70, center: 57, alt: "Low sun shines through a forest of orange and red trees." },
-  { src: lantern, focus: 48, center: 52.5, alt: "A traveler with hat, red coat and lantern stands on a village path under the stars." },
-  { src: snow, focus: 66, center: 64.8, span: 60, alt: "A village of thatched houses below snow, on a round piece of land in a pale sky." },
-  { src: moor, focus: 55, center: 48, alt: "Rays of sun fall between old, bent oaks on a misty moor." },
-  { src: map, focus: 68, center: 67, span: 68, down: 100, alt: "The map of the game, drawn like ink and watercolor: a village with paths, streams and autumn woods." },
+  { src: bridge, focus: 60, center: 62, alt: "A traveler crosses a wooden footbridge over a blue stream in golden light." },
+  { src: village, focus: 60, center: 50, alt: "A traveler stands where the lanes of a village meet, beside a well and thatched houses in the morning light." },
 ];
 ---
 
@@ -32,8 +22,8 @@ const scenes = [
   <main>
     <div class="scenes">
       <Seasons />
-      {scenes.map(({ src, focus, center, span = 0, down = 50, alt }) => (
-        <div class="scene" role="img" aria-label={alt} style={`--focus:${focus}%;--center:${center};--span:${span};--down:${down}`}>
+      {scenes.map(({ src, focus, center, alt }) => (
+        <div class="scene" role="img" aria-label={alt} style={`--focus:${focus}%;--center:${center};--span:0;--down:50`}>
           <Shot src={src} when="wanted" />
         </div>
       ))}
@@ -61,6 +51,7 @@ const scenes = [
 <style>
   :global(html) {
     scroll-snap-type: y mandatory;
+    overscroll-behavior-y: none;
   }
   main {
     --ink: #3a3029;
@@ -87,6 +78,9 @@ const scenes = [
     height: 100lvh;
     opacity: 0;
     pointer-events: none;
+  }
+  main[data-painted] {
+    touch-action: pan-x pinch-zoom;
   }
   main[data-painted] canvas {
     opacity: 1;
@@ -212,30 +206,13 @@ const scenes = [
     color: #6b5a48;
   }
   @media (max-aspect-ratio: 4/5) {
-    .scenes {
-      grid-auto-rows: 50lvh;
-    }
-    .scenes > :global(:nth-child(even)) {
-      scroll-snap-align: none;
-    }
-    .scenes > :global(:last-child) {
-      grid-row: span 2;
-    }
     .over {
-      position: absolute;
+      position: fixed;
       inset: 0 0 auto;
       height: 100svh;
       align-items: end;
       justify-self: stretch;
       padding: 14px 14px 6svh;
-      transition: opacity 0.4s, visibility 0.4s;
-    }
-    main[data-painted] .over {
-      position: fixed;
-    }
-    main[data-painted][data-step]:not([data-step="0"]) .over {
-      visibility: hidden;
-      opacity: 0;
     }
     .scrap {
       width: 22em;
