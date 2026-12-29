@@ -4,44 +4,56 @@ import { getImage } from "astro:assets";
 
 interface Props {
   src: ImageMetadata;
-  tall?: ImageMetadata;
-  alt: string;
-  sizes?: string;
-  eager?: boolean;
+  when: "first" | "wanted" | "painted";
 }
-const { src, tall, alt, sizes = "100vw", eager = false } = Astro.props;
+const { src, when } = Astro.props;
 
 const WIDTHS = [640, 960, 1440, 1920, 2560, 3840];
-const encode = (picture: ImageMetadata, format: "avif" | "webp") =>
+const PHONE = "(max-aspect-ratio: 4/5)";
+const encode = (format: "avif" | "webp", largest = Infinity) =>
   getImage({
-    src: picture,
+    src,
     format,
-    quality: format === "avif" ? 62 : 80,
-    widths: [...WIDTHS.filter((width) => width < picture.width), picture.width],
+    quality: format === "avif" ? 52 : 76,
+    width: Math.min(src.width, largest),
+    widths: WIDTHS.filter((width) => width <= Math.min(src.width, largest)),
   });
 
-const PHONE = "(max-aspect-ratio: 4/5)";
-const [avif, webp, tallAvif, tallWebp] = await Promise.all([
-  encode(src, "avif"),
-  encode(src, "webp"),
-  tall && encode(tall, "avif"),
-  tall && encode(tall, "webp"),
-]);
+const avif = await encode("avif");
+const small = await encode("avif", 1440);
+const webp = await encode("webp");
+const shots = avif.srcSet.values.map(({ url, descriptor }) => [parseInt(descriptor!), url]);
+const fallback = webp.srcSet.values.find(({ descriptor }) => parseInt(descriptor!) >= 1440)?.url
+  ?? webp.srcSet.values.at(-1)?.url
+  ?? webp.src;
+const wide = "max(100vw, 178svh)";
 ---
 
-<picture>
-  {tallAvif && <source media={PHONE} type="image/avif" srcset={tallAvif.srcSet.attribute} sizes={sizes} />}
-  {tallWebp && <source media={PHONE} type="image/webp" srcset={tallWebp.srcSet.attribute} sizes={sizes} />}
-  <source type="image/avif" srcset={avif.srcSet.attribute} sizes={sizes} />
-  <img
-    src={webp.srcSet.values[2]?.url ?? webp.src}
-    srcset={webp.srcSet.attribute}
-    sizes={sizes}
-    width={src.width}
-    height={src.height}
-    alt={alt}
-    loading={eager ? "eager" : "lazy"}
-    fetchpriority={eager ? "high" : "auto"}
-    decoding="async"
-  />
-</picture>
+{
+  when === "first" ? (
+    <div class="shot" data-shots={JSON.stringify(shots)}>
+      <picture>
+        <source media={PHONE} type="image/avif" srcset={small.srcSet.attribute} sizes="130vw" />
+        <source type="image/avif" srcset={avif.srcSet.attribute} sizes={wide} />
+        <img src={fallback} width={src.width} height={src.height} alt="" fetchpriority="high" decoding="async" />
+      </picture>
+    </div>
+  ) : (
+    <div class="shot" data-shots={JSON.stringify(shots)}>
+      {when === "wanted" && (
+        <noscript>
+          <picture>
+            <source type="image/avif" srcset={avif.srcSet.attribute} sizes={wide} />
+            <img src={fallback} width={src.width} height={src.height} alt="" loading="lazy" decoding="async" />
+          </picture>
+        </noscript>
+      )}
+    </div>
+  )
+}
+
+<style>
+  .shot {
+    height: 100%;
+  }
+</style>

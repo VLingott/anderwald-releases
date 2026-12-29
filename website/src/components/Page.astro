@@ -3,8 +3,9 @@ interface Props {
   title?: string;
   color: string;
   index?: boolean;
+  fonts?: string[];
 }
-const { title = "Ziellos", color, index = true } = Astro.props;
+const { title = "Ziellos", color, index = true, fonts = [] } = Astro.props;
 ---
 
 <!doctype html>
@@ -19,6 +20,7 @@ const { title = "Ziellos", color, index = true } = Astro.props;
     />
     <meta name="theme-color" content={color} />
     {!index && <meta name="robots" content="noindex" />}
+    {fonts.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body style={`background-color:${color}`}>

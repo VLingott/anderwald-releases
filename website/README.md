@@ -1,6 +1,6 @@
 # Download page of Ziellos
 
-A static site made with [Astro](https://astro.build). The browser gets two small scripts: one finds out the visitor's system, the other paints the seasons over each other. Without them the page shows all downloads and the forest in winter. Nothing is loaded from other servers.
+A static site made with [Astro](https://astro.build). The browser gets three small scripts: one finds out the visitor's system, one paints the pictures over each other, one makes a push of the mouse wheel exactly one step. Without them the page shows all downloads and the forest in winter. Nothing is loaded from other servers.
 
 ## Use
 
@@ -36,7 +36,9 @@ CLOUDFLARE_API_TOKEN="$(cat ~/.config/ziellos-website/cloudflare-token)" bunx wr
 ## Parts
 
 - `src/pages/index.astro`: the page, the list of pictures and the scrap of paper
-- `src/components/Seasons.astro`, `seasons.ts`: the forest on the first screen. A WebGL shader gives every block of the picture a time at which the next season reaches it, from left to right with blotches in it. The front runs over a picture that stands still, so nothing slides. It rests while out of view and does not run when the visitor asks for less motion or the browser has no graphics card to use.
+- `src/components/Seasons.astro`: the forest in four seasons, the first picture
+- `src/components/stage.ts`: a WebGL canvas stands still in front of the scrolling pictures and hides them. The scroll position only says which step is wanted. A shader gives every block of the screen a time at which the next picture reaches it, from the left (or from the right when going back) with blotches in it. On the first step the seasons follow each other by themselves. Upright screens show two pictures under each other with a blotched border. Only the first picture is part of the page; the others are fetched for the step on screen and its neighbours, in the size the screen needs, and dropped again further away. With less motion wanted, the pictures change at once and the seasons rest. Without scripts or a graphics card, the pictures themselves scroll by.
+- `src/components/steps.ts`: one push of the wheel or touchpad is one step, then further pushes are ignored for 1.3 seconds. A touchpad keeps sending ever weaker pushes after the fingers have left; these do not count as new ones. Swipes and keys get the same steps from CSS scroll snapping.
 - `src/components/Downloads.astro`: the links, the note about the system, version and date
 - `src/components/Shot.astro`: a picture in AVIF and WebP in several sizes
 - `src/components/Page.astro`: head of the page and basic styles
