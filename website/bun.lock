@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "ziellos-website",
+      "name": "anderwald-website",
       "dependencies": {
         "@fontsource/jersey-10": "^6.0.0",
         "astro": "^7.5.4",

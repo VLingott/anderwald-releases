@@ -1,7 +1,7 @@
 import published from "./release.json";
 import sample from "./release.sample.json";
 
-const REPOSITORY = "VLingott/ziellos-releases";
+const REPOSITORY = "VLingott/anderwald-releases";
 
 export const command = "curl -fsSL https://some.engineer/install.sh | sh";
 
@@ -23,8 +23,8 @@ function checked(release: Release): Release {
     throw new Error(`release.json: bad date ${release.date}`);
   for (const { id, ending } of builds) {
     const file = release.files?.[id];
-    const expected = `ziellos-${release.version}-${id}.${ending}`;
-    if (file?.name !== expected) throw new Error(`release.json: ${file?.name} should be ${expected}`);
+    const expected = `anderwald-${release.version}-${id}.${ending}`;
+    if (file?.name !== expected && file?.name !== expected.replace("anderwald", "ziellos")) throw new Error(`release.json: ${file?.name} should be ${expected}`);
     if (!Number.isInteger(file.size) || file.size <= 0) throw new Error(`release.json: bad size of ${expected}`);
   }
   return release;

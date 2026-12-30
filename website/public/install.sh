@@ -1,13 +1,13 @@
 #!/bin/sh
 set -eu
 
-home="https://github.com/VLingott/ziellos-releases/releases"
-folder="$HOME/.local/opt/ziellos"
+home="https://github.com/VLingott/anderwald-releases/releases"
+folder="$HOME/.local/opt/anderwald"
 programs="$HOME/.local/bin"
 share="${XDG_DATA_HOME:-$HOME/.local/share}"
-entry="$share/applications/ziellos.desktop"
-icon="$share/icons/hicolor/scalable/apps/ziellos.svg"
-files="ziellos libphonon.so STEAM-AUDIO-LICENSE.txt STEAM-AUDIO-THIRDPARTY.txt"
+entry="$share/applications/anderwald.desktop"
+icon="$share/icons/hicolor/scalable/apps/anderwald.svg"
+libraries="libphonon.so STEAM-AUDIO-LICENSE.txt STEAM-AUDIO-THIRDPARTY.txt"
 
 stop() {
   echo "$1" >&2
@@ -20,14 +20,19 @@ refresh() {
   fi
 }
 
+clear() {
+  for file in "$1" $libraries; do rm -f "$HOME/.local/opt/$1/$file"; done
+  rm -rf "$HOME/.local/opt/$1/$1-update"
+  rmdir "$HOME/.local/opt/$1" 2>/dev/null || true
+  if [ -L "$programs/$1" ]; then rm -f "$programs/$1"; fi
+  rm -f "$share/applications/$1.desktop" "$share/icons/hicolor/scalable/apps/$1.svg"
+}
+
 remove() {
-  for file in $files; do rm -f "$folder/$file"; done
-  rm -rf "$folder/ziellos-update"
-  rmdir "$folder" 2>/dev/null || true
-  if [ -L "$programs/ziellos" ]; then rm -f "$programs/ziellos"; fi
-  rm -f "$entry" "$icon"
+  clear anderwald
+  clear ziellos
   refresh
-  echo "Anderwald is removed. Your worlds are still in $share/ziellos."
+  echo "Anderwald is removed. Your worlds are still in $share/anderwald."
 }
 
 fetch() {
@@ -49,16 +54,17 @@ install() {
   temporary="$(mktemp -d)"
   trap 'rm -rf "$temporary"' EXIT
   fetch "$home/latest/download/SHA256SUMS" >"$temporary/sums" || stop "The download page cannot be reached."
-  line="$(grep -E '^[0-9a-f]{64}  ziellos-[0-9.]+-linux-x86_64\.tar\.gz$' "$temporary/sums")" || stop "The list of files looks wrong. Nothing was changed."
+  line="$(grep -E '^[0-9a-f]{64}  (anderwald|ziellos)-[0-9.]+-linux-x86_64\.tar\.gz$' "$temporary/sums")" || stop "The list of files looks wrong. Nothing was changed."
   package="${line#*  }"
-  version="${package#ziellos-}"
+  name="${package%%-*}"
+  version="${package#"$name"-}"
   version="${version%-linux-x86_64.tar.gz}"
   echo "Downloading Anderwald $version"
   fetch "$home/download/v$version/$package" >"$temporary/$package" || stop "The download failed. Nothing was changed."
   (cd "$temporary" && echo "$line" | sha256sum -c - >/dev/null 2>&1) || stop "The download is damaged. Nothing was changed."
   tar -xzf "$temporary/$package" -C "$temporary"
 
-  missing="$(ldd "$temporary/ziellos-$version-linux-x86_64/ziellos" 2>&1 | grep 'not found' || true)"
+  missing="$(ldd "$temporary/$name-$version-linux-x86_64/$name" 2>&1 | grep 'not found' || true)"
   case "$missing" in
     *GLIBC*) stop "This system is too old: Anderwald needs glibc 2.35 or later (Ubuntu 22.04, Debian 12, Fedora 36)." ;;
     *libasound*) stop "The sound library ALSA is missing. Install the package alsa-lib (or libasound2) and run this again." ;;
@@ -66,25 +72,28 @@ install() {
   esac
 
   mkdir -p "$folder" "$programs" "${entry%/*}" "${icon%/*}"
-  rm -rf "$folder/ziellos-update"
-  for file in $files; do
-    cp "$temporary/ziellos-$version-linux-x86_64/$file" "$folder/$file.new"
+  rm -rf "$folder/anderwald-update"
+  mv "$temporary/$name-$version-linux-x86_64/$name" "$temporary/program"
+  mv "$temporary/program" "$temporary/$name-$version-linux-x86_64/anderwald"
+  for file in $libraries anderwald; do
+    cp "$temporary/$name-$version-linux-x86_64/$file" "$folder/$file.new"
     mv -f "$folder/$file.new" "$folder/$file"
   done
-  chmod +x "$folder/ziellos"
-  if [ ! -e "$programs/ziellos" ] || [ -L "$programs/ziellos" ]; then ln -sfn "$folder/ziellos" "$programs/ziellos"; fi
+  chmod +x "$folder/anderwald"
+  if [ ! -e "$programs/anderwald" ] || [ -L "$programs/anderwald" ]; then ln -sfn "$folder/anderwald" "$programs/anderwald"; fi
   fetch "https://some.engineer/favicon.svg" >"$icon.new" && mv -f "$icon.new" "$icon" || rm -f "$icon.new"
   cat >"$entry" <<END
 [Desktop Entry]
 Type=Application
 Name=Anderwald
 Comment=Survival and adventure in a living voxel world
-Exec="$folder/ziellos"
-Icon=ziellos
+Exec="$folder/anderwald"
+Icon=anderwald
 Categories=Game;AdventureGame;
-StartupWMClass=ziellos
+StartupWMClass=$name
 Terminal=false
 END
+  clear ziellos
   refresh
   echo "Anderwald $version is installed. You find it in the menu of your desktop."
 }
