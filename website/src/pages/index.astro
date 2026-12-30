@@ -5,9 +5,9 @@ import Downloads from "../components/Downloads.astro";
 import Page from "../components/Page.astro";
 import Seasons from "../components/Seasons.astro";
 import Shot from "../components/Shot.astro";
-import bottom from "../board/bottom.webp";
-import middle from "../board/middle.webp";
-import top from "../board/top.webp";
+import bottom from "../board/bottom.avif";
+import middle from "../board/middle.avif";
+import top from "../board/top.avif";
 import bridge from "../pictures/bridge.webp";
 import pond from "../pictures/pond.webp";
 import village from "../pictures/village.webp";
@@ -20,7 +20,7 @@ const scenes = [
 const parts = Object.entries({ top, middle, bottom }).map(([name, { src }]) => `--${name}:url("${src}")`).join(";");
 ---
 
-<Page color="#17201c" fonts={[jersey]}>
+<Page color="#17201c" fonts={[jersey]} images={[top.src, middle.src, bottom.src]}>
   <main>
     <div class="scenes">
       <Seasons />

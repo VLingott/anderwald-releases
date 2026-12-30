@@ -4,8 +4,9 @@ interface Props {
   color: string;
   index?: boolean;
   fonts?: string[];
+  images?: string[];
 }
-const { title = "Anderwald", color, index = true, fonts = [] } = Astro.props;
+const { title = "Anderwald", color, index = true, fonts = [], images = [] } = Astro.props;
 ---
 
 <!doctype html>
@@ -21,6 +22,7 @@ const { title = "Anderwald", color, index = true, fonts = [] } = Astro.props;
     <meta name="theme-color" content={color} />
     {!index && <meta name="robots" content="noindex" />}
     {fonts.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    {images.map((href) => <link rel="preload" href={href} as="image" type="image/avif" fetchpriority="high" />)}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body style={`background-color:${color}`}>

@@ -8,7 +8,7 @@ interface Props {
 }
 const { src, when } = Astro.props;
 
-const WIDTHS = [640, 960, 1440, 1920, 2560, 3840];
+const WIDTHS = [640, 720, 960, 1440, 1920, 2560, 3840];
 const PHONE = "(max-aspect-ratio: 4/5)";
 const encode = (format: "avif" | "webp", largest = Infinity) =>
   getImage({
@@ -33,7 +33,7 @@ const wide = "max(100vw, 178svh)";
   when === "first" ? (
     <div class="shot" data-shots={JSON.stringify(shots)}>
       <picture>
-        <source media={PHONE} type="image/avif" srcset={small.srcSet.attribute} sizes="130vw" />
+        <source media={PHONE} type="image/avif" srcset={small.srcSet.attribute} sizes="100vw" />
         <source type="image/avif" srcset={avif.srcSet.attribute} sizes={wide} />
         <img src={fallback} width={src.width} height={src.height} alt="" fetchpriority="high" decoding="async" />
       </picture>
