@@ -1,73 +1,43 @@
 ---
-import { address, builds, command, release as latest, releasesPage } from "../release";
+import { address, builds, command, release } from "../release";
 
-const release = latest;
-
-const megabytes = (size: number) => `${Math.round(size / 1e6)} MB`;
-const day = (date: string) =>
-  new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const [windows] = builds;
 ---
 
 {
   release ? (
     <div class="downloads">
-      <ul class="builds">
-        {builds.map(({ id, system, label }) => (
-          <li data-system={system}>
-            <a class="build" href={address(release, release.files[id])}>
-              <span>Download for {label}</span>
-              <small>{megabytes(release.files[id].size)}</small>
-            </a>
-          </li>
-        ))}
-      </ul>
-      <div class="install">
-        <p>Or install it from a terminal:</p>
-        <button type="button" title="Copy"><code>{command}</code></button>
-      </div>
-      <p class="note" />
-      <p class="tiny">
-        {release.version}, <time datetime={release.date}>{day(release.date)}</time> <a href={releasesPage}>All builds</a>
-      </p>
+      <a class="button" href={address(release, release.files[windows.id])}>Download for Windows</a>
+      <button class="command" type="button" aria-label="Copy the command that installs Anderwald on Linux">
+        <span class="system">Linux</span>
+        <code>{command}</code>
+        <svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+          <path class="copy" d="M4 0h8v8h-2V2H4zM0 4h8v8H0zM2 6v4h4V6z" fill-rule="evenodd" />
+          <path class="done" d="M10 2h2v2h-2zM8 4h2v2H8zM6 6h2v2H6zM4 8h2v2H4zM2 6h2v2H2zM0 4h2v2H0z" />
+        </svg>
+      </button>
+      <span class="spoken" role="status"></span>
       <script is:inline>
         {
           const box = document.currentScript.parentElement;
-          const list = box.querySelector(".builds");
-          const note = box.querySelector(".note");
-          const line = box.querySelector(".install button");
+          const line = box.querySelector(".command");
+          const spoken = box.querySelector(".spoken");
+          let over;
           line.addEventListener("click", () =>
-            navigator.clipboard.writeText(line.textContent).then(() => {
+            navigator.clipboard.writeText(line.querySelector("code").textContent).then(() => {
               line.dataset.copied = "";
-              setTimeout(() => delete line.dataset.copied, 1500);
+              spoken.textContent = "Copied";
+              clearTimeout(over);
+              over = setTimeout(() => {
+                delete line.dataset.copied;
+                spoken.textContent = "";
+              }, 1600);
             }),
           );
-          const hints = navigator.userAgentData;
-          const agent = navigator.userAgent;
-          const recommend = (system, missing) => {
-            for (const item of list.children) item.toggleAttribute("data-recommended", item.dataset.system === system);
-            box.toggleAttribute("data-chosen", Boolean(system));
-            box.toggleAttribute("data-linux", system === "linux");
-            if (system) list.prepend(list.querySelector("[data-recommended]"));
-            note.textContent = missing ? `There is no build for ${missing}.` : "";
-          };
-          const touch = /Android|iPhone|iPad|iPod|Mobile/.test(agent) || (/Mac/.test(agent) && navigator.maxTouchPoints > 1);
-          if (touch) recommend(null);
-          else if (/Mac/.test(agent)) recommend(null, "Mac");
-          else if (/aarch64|arm64|armv\d/i.test(`${agent} ${navigator.platform}`)) recommend(null, "ARM processors");
-          else if (/Windows/.test(agent)) recommend("windows");
-          else if (/Linux/.test(agent)) recommend("linux");
-          else recommend(null, "this system");
-          if (!touch && hints && /Windows|Linux/.test(hints.platform))
-            hints.getHighEntropyValues(["architecture"]).then(
-              ({ architecture }) => architecture === "arm" && recommend(null, "ARM processors"),
-              () => {},
-            );
         }
       </script>
     </div>
   ) : (
-    <div class="downloads">
-      <p class="waiting">Not released yet</p>
-    </div>
+    <p class="waiting">Not released yet</p>
   )
 }

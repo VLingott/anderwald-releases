@@ -6,8 +6,6 @@ import Page from "../components/Page.astro";
 import Seasons from "../components/Seasons.astro";
 import Shot from "../components/Shot.astro";
 import bottom from "../board/bottom.webp";
-import buttonLit from "../board/button-on.webp";
-import button from "../board/button.webp";
 import middle from "../board/middle.webp";
 import top from "../board/top.webp";
 import bridge from "../pictures/bridge.webp";
@@ -19,7 +17,7 @@ const scenes = [
   { src: bridge, focus: 60, center: 62, alt: "A traveler crosses a wooden footbridge over a blue stream in golden light." },
   { src: village, focus: 60, center: 50, alt: "A traveler stands where the lanes of a village meet, beside a well and thatched houses in the morning light." },
 ];
-const parts = Object.entries({ top, middle, bottom, button, "button-lit": buttonLit }).map(([name, { src }]) => `--${name}:url("${src}")`).join(";");
+const parts = Object.entries({ top, middle, bottom }).map(([name, { src }]) => `--${name}:url("${src}")`).join(";");
 ---
 
 <Page color="#17201c" fonts={[jersey]}>
@@ -109,9 +107,10 @@ const parts = Object.entries({ top, middle, bottom, button, "button-lit": button
     padding: 20px clamp(20px, 3.2vw, 90px);
   }
   .board {
+    --wide: min(27em, 100vw - 28px);
     position: relative;
-    width: 23em;
-    padding: 8.9em 2.6em 4.9em;
+    width: var(--wide);
+    padding: calc(0.435 * var(--wide)) calc(0.125 * var(--wide)) calc(0.275 * var(--wide));
     font-size: clamp(15px, 0.75vw + 6px, 28px);
     filter: drop-shadow(0 0.6em 0.7em rgb(8 14 10 / 0.5));
   }
@@ -124,7 +123,7 @@ const parts = Object.entries({ top, middle, bottom, button, "button-lit": button
     pointer-events: none;
   }
   .board::before {
-    inset: 5em 0 2.4em;
+    inset: calc(0.22 * var(--wide)) 0 calc(0.1 * var(--wide));
     background: var(--middle) 0 0 / 100% auto repeat-y;
   }
   .board::after {
@@ -135,7 +134,7 @@ const parts = Object.entries({ top, middle, bottom, button, "button-lit": button
     position: relative;
     z-index: 1;
     display: grid;
-    gap: 1.1em;
+    gap: 1.9em;
     container-type: inline-size;
     line-height: 1.25;
   }
@@ -143,99 +142,81 @@ const parts = Object.entries({ top, middle, bottom, button, "button-lit": button
     font-size: 27cqw;
     font-weight: 400;
     line-height: 0.6;
+    text-align: center;
     white-space: nowrap;
     text-shadow: 0 0.045em 0 #120b06;
   }
   .words :global(.downloads) {
     display: grid;
-    gap: 1em;
+    gap: 0.9em;
   }
-  .words :global(.builds) {
-    display: grid;
-    gap: 0.7em;
-  }
-  .words :global(.build) {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin: 0 -0.35em;
-    padding: 0.62em 0.75em 0.66em;
-    background: var(--button) center / 100% 100% no-repeat;
-    image-rendering: pixelated;
-    font-size: 1.65em;
-    line-height: 1.1;
-    text-decoration: none;
-    text-shadow: 0 0.09em 0 #16210a;
-  }
-  .words :global(.build:hover),
-  .words :global(.build:focus-visible) {
-    background-image: var(--button-lit);
-  }
-  .words :global(.build small) {
-    font-size: 0.72em;
-  }
-  .words :global([data-chosen] li:not([data-recommended]) .build) {
-    margin: 0;
-    padding: 0;
-    background: none;
-    text-shadow: none;
-    font-size: 1.25em;
-    outline-offset: 2px;
-  }
-  .words :global([data-chosen] li:not([data-recommended]) .build span) {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-  .words :global(.install) {
-    display: none;
-    font-size: 1.1em;
-  }
-  .words :global([data-linux] .install) {
-    display: block;
-  }
-  .words :global(.install p) {
-    color: var(--lichen);
-  }
-  .words :global(.install button) {
-    position: relative;
-    width: 100%;
-    margin-top: 0.3em;
-    padding: 0.55em 0.7em;
+  .words :global(.button),
+  .words :global(.command) {
     border: 0;
+    font: inherit;
+    cursor: pointer;
+  }
+  .words :global(.button) {
+    padding: 0.5em 0.6em 0.56em;
+    color: #24170c;
+    background: var(--cream);
+    box-shadow: inset 0 -4px 0 #b9a676, 0 4px 0 #120b06;
+    font-size: 1.6em;
+    line-height: 1.1;
+    text-align: center;
+    text-decoration: none;
+  }
+  .words :global(.button:hover) {
+    background: #fbf4da;
+  }
+  .words :global(.button:active) {
+    box-shadow: inset 0 4px 0 #b9a676;
+    translate: 0 4px;
+  }
+  .words :global(.command) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.35em 0.8em;
+    padding: 0.7em 0.85em 0.75em;
     color: var(--cream);
     background: #1b110a;
     box-shadow: inset 0 4px 0 #0d0805, 0 4px 0 #6b4c30;
-    font: inherit;
     text-align: left;
-    cursor: pointer;
   }
-  .words :global(.install button:hover) {
+  .words :global(.command:hover) {
     background: #28190f;
   }
-  .words :global(.install code) {
-    font-family: inherit;
-    overflow-wrap: anywhere;
+  .words :global(.system) {
+    grid-column: 1 / -1;
+    color: var(--lichen);
   }
-  .words :global(.install [data-copied])::after {
-    content: "Copied";
+  .words :global(.command code) {
+    font: inherit;
+    text-wrap: balance;
+  }
+  .words :global(.command svg) {
+    width: 1.1em;
+    fill: var(--lichen);
+  }
+  .words :global(.command:hover svg) {
+    fill: var(--cream);
+  }
+  .words :global(.done),
+  .words :global([data-copied] .copy) {
+    display: none;
+  }
+  .words :global([data-copied] .done) {
+    display: inline;
+    fill: #a9c94a;
+  }
+  .words :global(.spoken) {
     position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    background: #35500f;
+    clip-path: inset(50%);
   }
   .words :global(.waiting) {
-        font-size: 1.8em;
-  }
-  .words :global(.tiny) {
-    display: flex;
-    gap: 0.35em;
-    color: var(--lichen);
-    font-size: 1em;
-    white-space: nowrap;
-  }
-  .words :global(.tiny a) {
-    margin-left: auto;
+    font-size: 1.8em;
+    text-align: center;
   }
   @media (max-aspect-ratio: 4/5) {
     .over {
@@ -247,8 +228,6 @@ const parts = Object.entries({ top, middle, bottom, button, "button-lit": button
       padding: 14px 14px 3svh;
     }
     .board {
-      width: 23em;
-      max-width: 100%;
       font-size: clamp(13px, 4.2vw, 21px);
       margin: auto;
       margin-bottom: 0;
