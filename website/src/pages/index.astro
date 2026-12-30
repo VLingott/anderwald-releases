@@ -1,12 +1,15 @@
 ---
 import "@fontsource/jersey-10/latin-400.css";
-import "@fontsource/kalam/latin-400.css";
 import jersey from "@fontsource/jersey-10/files/jersey-10-latin-400-normal.woff2?url";
-import kalam from "@fontsource/kalam/files/kalam-latin-400-normal.woff2?url";
 import Downloads from "../components/Downloads.astro";
 import Page from "../components/Page.astro";
 import Seasons from "../components/Seasons.astro";
 import Shot from "../components/Shot.astro";
+import bottom from "../board/bottom.webp";
+import buttonLit from "../board/button-on.webp";
+import button from "../board/button.webp";
+import middle from "../board/middle.webp";
+import top from "../board/top.webp";
 import bridge from "../pictures/bridge.webp";
 import pond from "../pictures/pond.webp";
 import village from "../pictures/village.webp";
@@ -16,9 +19,10 @@ const scenes = [
   { src: bridge, focus: 60, center: 62, alt: "A traveler crosses a wooden footbridge over a blue stream in golden light." },
   { src: village, focus: 60, center: 50, alt: "A traveler stands where the lanes of a village meet, beside a well and thatched houses in the morning light." },
 ];
+const parts = Object.entries({ top, middle, bottom, button, "button-lit": buttonLit }).map(([name, { src }]) => `--${name}:url("${src}")`).join(";");
 ---
 
-<Page color="#dfe0cf" fonts={[jersey, kalam]}>
+<Page color="#17201c" fonts={[jersey]}>
   <main>
     <div class="scenes">
       <Seasons />
@@ -30,9 +34,9 @@ const scenes = [
     </div>
     <canvas aria-hidden="true"></canvas>
     <div class="over">
-      <div class="scrap">
-        <div class="paper">
-          <h1>Ziellos</h1>
+      <div class="board" style={parts}>
+        <div class="words">
+          <h1>Anderwald</h1>
           <Downloads />
         </div>
       </div>
@@ -54,13 +58,13 @@ const scenes = [
     overscroll-behavior-y: none;
   }
   main {
-    --ink: #3a3029;
-    --night: #1d2747;
+    --cream: #ede3c2;
+    --lichen: #b9bd8a;
     --focus: 50%;
     display: grid;
     overflow-x: clip;
-    color: var(--ink);
-    font-family: Kalam, cursive;
+    color: var(--cream);
+    font-family: "Jersey 10", monospace;
   }
   .scenes,
   .over {
@@ -104,142 +108,148 @@ const scenes = [
     min-height: 100svh;
     padding: 20px clamp(20px, 3.2vw, 90px);
   }
-  .scrap {
-    width: 22.5em;
+  .board {
+    position: relative;
+    width: 23em;
+    padding: 8.9em 2.6em 4.9em;
     font-size: clamp(15px, 0.75vw + 6px, 28px);
-    filter: drop-shadow(0 2px 1px rgb(58 48 41 / 0.35)) drop-shadow(0 12px 18px rgb(40 40 50 / 0.35));
+    filter: drop-shadow(0 0.6em 0.7em rgb(8 14 10 / 0.5));
   }
-  .paper {
+  .board::before,
+  .board::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    image-rendering: pixelated;
+    pointer-events: none;
+  }
+  .board::before {
+    inset: 5em 0 2.4em;
+    background: var(--middle) 0 0 / 100% auto repeat-y;
+  }
+  .board::after {
+    background: var(--top) top / 100% auto no-repeat, var(--bottom) bottom / 100% auto no-repeat;
+    filter: drop-shadow(0 0.35em 0 rgb(8 10 5 / 0.45));
+  }
+  .words {
+    position: relative;
+    z-index: 1;
     display: grid;
-    gap: 1.25em;
-    padding: 2.5em 2.2em 2.1em;
+    gap: 1.1em;
     container-type: inline-size;
-    background: linear-gradient(115deg, #f6ecd5, #efe1c3 60%, #e9d8b6);
-    line-height: 1.4;
-    clip-path: polygon(
-      0.8% 1.4%, 6% 0.5%, 13% 1.7%, 21% 0.4%, 30% 1.2%, 38% 0.2%, 47% 1.5%, 56% 0.6%, 66% 1.6%, 75% 0.3%, 84% 1.3%, 92% 0.4%, 99.2% 1.5%,
-      98.2% 9%, 99.7% 17%, 98.5% 26%, 99.6% 35%, 98.3% 44%, 99.8% 54%, 98.6% 63%, 99.6% 73%, 98.2% 82%, 99.7% 91%, 98.8% 98.8%,
-      91% 99.7%, 83% 98.4%, 74% 99.8%, 64% 98.7%, 55% 99.6%, 45% 98.3%, 36% 99.7%, 27% 98.6%, 18% 99.8%, 9% 98.5%, 1.2% 99.4%,
-      0.2% 91%, 1.7% 82%, 0.4% 72%, 1.5% 62%, 0.2% 52%, 1.6% 42%, 0.3% 32%, 1.4% 22%, 0.2% 11%
-    );
+    line-height: 1.25;
   }
   h1 {
-    font-family: "Jersey 10", monospace;
-    font-size: 47.4cqw;
+    font-size: 27cqw;
     font-weight: 400;
-    line-height: 0.55;
+    line-height: 0.6;
     white-space: nowrap;
+    text-shadow: 0 0.045em 0 #120b06;
   }
-  .paper :global(.downloads) {
+  .words :global(.downloads) {
     display: grid;
     gap: 1em;
   }
-  .paper :global(.builds) {
+  .words :global(.builds) {
     display: grid;
     gap: 0.7em;
   }
-  .paper :global(.build) {
-    --step: 5px;
+  .words :global(.build) {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    padding: 0.4em 0.7em 0.45em;
-    color: #ffe9cf;
-    background: var(--night);
-    font-family: "Jersey 10", monospace;
-    font-size: 1.6em;
-    line-height: 1.15;
+    margin: 0 -0.35em;
+    padding: 0.62em 0.75em 0.66em;
+    background: var(--button) center / 100% 100% no-repeat;
+    image-rendering: pixelated;
+    font-size: 1.65em;
+    line-height: 1.1;
     text-decoration: none;
-    clip-path: polygon(
-      0 var(--step), var(--step) var(--step), var(--step) 0,
-      calc(100% - var(--step)) 0, calc(100% - var(--step)) var(--step), 100% var(--step),
-      100% calc(100% - var(--step)), calc(100% - var(--step)) calc(100% - var(--step)), calc(100% - var(--step)) 100%,
-      var(--step) 100%, var(--step) calc(100% - var(--step)), 0 calc(100% - var(--step))
-    );
+    text-shadow: 0 0.09em 0 #16210a;
   }
-  .paper :global(.build:hover),
-  .paper :global(.build:focus-visible) {
-    background: #35467a;
-    outline-offset: -8px;
+  .words :global(.build:hover),
+  .words :global(.build:focus-visible) {
+    background-image: var(--button-lit);
   }
-  .paper :global(.build small) {
+  .words :global(.build small) {
     font-size: 0.72em;
   }
-  .paper :global([data-chosen] li:not([data-recommended]) .build) {
+  .words :global([data-chosen] li:not([data-recommended]) .build) {
+    margin: 0;
     padding: 0;
-    color: var(--night);
     background: none;
-    clip-path: none;
+    text-shadow: none;
     font-size: 1.25em;
     outline-offset: 2px;
   }
-  .paper :global([data-chosen] li:not([data-recommended]) .build span) {
+  .words :global([data-chosen] li:not([data-recommended]) .build span) {
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
-  .paper :global(.install) {
+  .words :global(.install) {
     display: none;
-    font-size: 0.85em;
+    font-size: 1.1em;
   }
-  .paper :global([data-linux] .install) {
+  .words :global([data-linux] .install) {
     display: block;
   }
-  .paper :global(.install p) {
-    color: #6b5a48;
+  .words :global(.install p) {
+    color: var(--lichen);
   }
-  .paper :global(.install button) {
+  .words :global(.install button) {
     position: relative;
     width: 100%;
     margin-top: 0.3em;
     padding: 0.55em 0.7em;
-    border: 1.5px dashed rgb(58 48 41 / 0.4);
-    color: var(--ink);
-    background: none;
+    border: 0;
+    color: var(--cream);
+    background: #1b110a;
+    box-shadow: inset 0 4px 0 #0d0805, 0 4px 0 #6b4c30;
+    font: inherit;
     text-align: left;
     cursor: pointer;
   }
-  .paper :global(.install button:hover) {
-    background: rgb(58 48 41 / 0.07);
+  .words :global(.install button:hover) {
+    background: #28190f;
   }
-  .paper :global(.install code) {
-    font-size: 0.92em;
+  .words :global(.install code) {
+    font-family: inherit;
     overflow-wrap: anywhere;
   }
-  .paper :global(.install [data-copied])::after {
+  .words :global(.install [data-copied])::after {
     content: "Copied";
     position: absolute;
     inset: 0;
     display: grid;
     place-items: center;
-    background: #efe1c3;
+    background: #35500f;
   }
-  .paper :global(.waiting) {
-    color: var(--night);
-    font-family: "Jersey 10", monospace;
-    font-size: 1.8em;
+  .words :global(.waiting) {
+        font-size: 1.8em;
   }
-  .paper :global(dl div) {
+  .words :global(dl div) {
     display: flex;
     justify-content: space-between;
     gap: 1em;
     padding: 0.7em 0 0;
-    border-top: 1.5px dashed rgb(58 48 41 / 0.4);
+    border-top: 4px solid #22150c;
+    font-size: 1.15em;
     line-height: 1.3;
     white-space: nowrap;
   }
-  .paper :global(.tiny) {
+  .words :global(.tiny) {
     margin-top: -0.6em;
     display: flex;
     gap: 0.35em;
-    color: #6b5a48;
-    font-size: 0.78em;
+    color: var(--lichen);
+    font-size: 1em;
     white-space: nowrap;
   }
-  .paper :global(.tiny a) {
+  .words :global(.tiny a) {
     margin-left: auto;
   }
-  .paper :global(dt) {
-    color: #6b5a48;
+  .words :global(dt) {
+    color: var(--lichen);
   }
   @media (max-aspect-ratio: 4/5) {
     .over {
@@ -248,17 +258,14 @@ const scenes = [
       height: 100svh;
       align-items: end;
       justify-self: stretch;
-      padding: 14px 14px 6svh;
+      padding: 14px 14px 3svh;
     }
-    .scrap {
-      width: 22em;
+    .board {
+      width: 23em;
       max-width: 100%;
       font-size: clamp(13px, 4.2vw, 21px);
       margin: auto;
       margin-bottom: 0;
-    }
-    .paper {
-      padding: 1.9em 1.6em 1.6em;
     }
   }
 </style>

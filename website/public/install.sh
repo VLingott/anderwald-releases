@@ -27,7 +27,7 @@ remove() {
   if [ -L "$programs/ziellos" ]; then rm -f "$programs/ziellos"; fi
   rm -f "$entry" "$icon"
   refresh
-  echo "Ziellos is removed. Your worlds are still in $share/ziellos."
+  echo "Anderwald is removed. Your worlds are still in $share/ziellos."
 }
 
 fetch() {
@@ -36,15 +36,15 @@ fetch() {
   elif command -v wget >/dev/null 2>&1; then
     wget -qO- "$1"
   else
-    stop "Ziellos needs curl or wget to be downloaded."
+    stop "Anderwald needs curl or wget to be downloaded."
   fi
 }
 
 install() {
   [ "$(id -u)" -ne 0 ] || stop "Please run this as your own user, without sudo."
   [ "$(uname -s)" = Linux ] && [ "$(uname -m)" = x86_64 ] || stop "There is only a build for Linux on x86_64."
-  grep -qm1 '\bavx2\b' /proc/cpuinfo || stop "This processor is too old: Ziellos needs AVX2."
-  [ -e /lib64/ld-linux-x86-64.so.2 ] || stop "This system has no glibc in the usual place (Alpine, NixOS). Start Ziellos in an FHS environment such as steam-run or distrobox."
+  grep -qm1 '\bavx2\b' /proc/cpuinfo || stop "This processor is too old: Anderwald needs AVX2."
+  [ -e /lib64/ld-linux-x86-64.so.2 ] || stop "This system has no glibc in the usual place (Alpine, NixOS). Start Anderwald in an FHS environment such as steam-run or distrobox."
 
   temporary="$(mktemp -d)"
   trap 'rm -rf "$temporary"' EXIT
@@ -53,14 +53,14 @@ install() {
   package="${line#*  }"
   version="${package#ziellos-}"
   version="${version%-linux-x86_64.tar.gz}"
-  echo "Downloading Ziellos $version"
+  echo "Downloading Anderwald $version"
   fetch "$home/download/v$version/$package" >"$temporary/$package" || stop "The download failed. Nothing was changed."
   (cd "$temporary" && echo "$line" | sha256sum -c - >/dev/null 2>&1) || stop "The download is damaged. Nothing was changed."
   tar -xzf "$temporary/$package" -C "$temporary"
 
   missing="$(ldd "$temporary/ziellos-$version-linux-x86_64/ziellos" 2>&1 | grep 'not found' || true)"
   case "$missing" in
-    *GLIBC*) stop "This system is too old: Ziellos needs glibc 2.35 or later (Ubuntu 22.04, Debian 12, Fedora 36)." ;;
+    *GLIBC*) stop "This system is too old: Anderwald needs glibc 2.35 or later (Ubuntu 22.04, Debian 12, Fedora 36)." ;;
     *libasound*) stop "The sound library ALSA is missing. Install the package alsa-lib (or libasound2) and run this again." ;;
     ?*) stop "Something is missing on this system: $missing" ;;
   esac
@@ -73,13 +73,11 @@ install() {
   done
   chmod +x "$folder/ziellos"
   if [ ! -e "$programs/ziellos" ] || [ -L "$programs/ziellos" ]; then ln -sfn "$folder/ziellos" "$programs/ziellos"; fi
-  cat >"$icon" <<'END'
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#f1b07a" d="M0 0h16v16H0z"/><path fill="#1f2a4a" d="M3 2h10v4h-2v2H9v2H7v2h6v2H3v-4h2V8h2V6h2V4H3z"/></svg>
-END
+  fetch "https://some.engineer/favicon.svg" >"$icon.new" && mv -f "$icon.new" "$icon" || rm -f "$icon.new"
   cat >"$entry" <<END
 [Desktop Entry]
 Type=Application
-Name=Ziellos
+Name=Anderwald
 Comment=Survival and adventure in a living voxel world
 Exec="$folder/ziellos"
 Icon=ziellos
@@ -88,7 +86,7 @@ StartupWMClass=ziellos
 Terminal=false
 END
   refresh
-  echo "Ziellos $version is installed. You find it in the menu of your desktop."
+  echo "Anderwald $version is installed. You find it in the menu of your desktop."
 }
 
 case "${1:-}" in

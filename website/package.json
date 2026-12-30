@@ -10,7 +10,6 @@
   },
   "dependencies": {
     "@fontsource/jersey-10": "^6.0.0",
-    "@fontsource/kalam": "^6.0.0",
     "astro": "^7.5.4"
   },
   "devDependencies": {

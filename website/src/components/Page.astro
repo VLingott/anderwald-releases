@@ -5,7 +5,7 @@ interface Props {
   index?: boolean;
   fonts?: string[];
 }
-const { title = "Ziellos", color, index = true, fonts = [] } = Astro.props;
+const { title = "Anderwald", color, index = true, fonts = [] } = Astro.props;
 ---
 
 <!doctype html>
@@ -16,7 +16,7 @@ const { title = "Ziellos", color, index = true, fonts = [] } = Astro.props;
     <title>{title}</title>
     <meta
       name="description"
-      content="Ziellos is a survival and adventure game on a round piece of living world, seen from above. Download it for Windows and Linux."
+      content="Anderwald is a survival and adventure game on a round piece of living world, seen from above. Download it for Windows and Linux."
     />
     <meta name="theme-color" content={color} />
     {!index && <meta name="robots" content="noindex" />}

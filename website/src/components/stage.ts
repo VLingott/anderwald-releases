@@ -2,7 +2,7 @@ const SEASON_CROSSING_MS = 2000;
 const SEASON_RESTING_MS = 3000;
 const SCENE_CROSSING_MS = 1200;
 const HURRY = 4;
-const BLOCK_PX = 5;
+const BLOCK_PX = 8;
 
 const VERTEX = `#version 300 es
 void main() {
@@ -33,16 +33,20 @@ float noise(vec2 p) {
 float blotches(vec2 p) {
   return noise(p * 2.6) * 0.58 + noise(p * 6.5 + 9.0) * 0.27 + noise(p * 17.0 + 5.0) * 0.15;
 }
-vec3 over(vec3 old, vec3 fresh, float wet, float scale) {
-  float pigment = smoothstep(0.0, 0.02 * scale, wet) * (1.0 - smoothstep(0.02 * scale, 0.1 * scale, wet));
-  pigment *= smoothstep(0.0, 0.05, distance(old, fresh));
-  return mix(old, fresh * mix(vec3(1.0), fresh, 0.6 * pigment), smoothstep(0.0, 0.03 * scale, wet));
+vec3 over(vec3 old, vec3 fresh, float wet, float scale, vec2 tile) {
+  float roll = hash(tile + 3.0);
+  float clump = noise(tile * 0.23);
+  vec3 moss = mix(vec3(0.20, 0.29, 0.09), vec3(0.51, 0.56, 0.20), clamp(clump * 0.8 + roll * 0.35, 0.0, 1.0));
+  moss = mix(moss * 0.5, moss, smoothstep(0.0, 0.025 * scale, wet));
+  float grown = step(0.0, wet) * (1.0 - step((0.05 + 0.09 * clump + 0.03 * roll) * scale, wet));
+  grown *= step(0.02, distance(old, fresh));
+  return mix(mix(old, fresh, step(0.0, wet)), moss, grown);
 }
 vec3 view(sampler2D upper, sampler2D lower, vec4 frameUpper, vec4 frameLower, vec2 border, vec2 part, vec2 place) {
   vec3 above = texture(upper, part * frameUpper.xy + frameUpper.zw).rgb;
   vec3 below = texture(lower, part * frameLower.xy + frameLower.zw).rgb;
   float wet = place.y - border.x - (blotches(place * 1.6 + border.y * 13.0) - 0.5) * 0.22;
-  return over(above, below, wet, 0.6);
+  return over(above, below, wet, 0.6, place * size.y / block);
 }
 
 void main() {
@@ -54,7 +58,7 @@ void main() {
   float arrival = mix(along, 1.0 - along, backwards) * 0.56 + blotches(place + turn * 17.0) * 0.43 + hash(tile + turn) * 0.01;
   vec3 old = view(beforeUpper, beforeLower, frameBeforeUpper, frameBeforeLower, borderBefore, part, place);
   vec3 fresh = view(afterUpper, afterLower, frameAfterUpper, frameAfterLower, borderAfter, part, place);
-  color = vec4(over(old, fresh, front - arrival, 1.0), 1.0);
+  color = vec4(over(old, fresh, front - arrival, 1.0, tile), 1.0);
 }`;
 
 const TEXTURES = ["beforeUpper", "beforeLower", "afterUpper", "afterLower"] as const;
