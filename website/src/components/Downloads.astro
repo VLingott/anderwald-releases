@@ -26,9 +26,6 @@ const day = (date: string) =>
         <button type="button" title="Copy"><code>{command}</code></button>
       </div>
       <p class="note" />
-      <dl>
-        <div><dt>Processor</dt><dd>Intel Core or Ryzen, 2015+</dd></div>
-      </dl>
       <p class="tiny">
         {release.version}, <time datetime={release.date}>{day(release.date)}</time> <a href={releasesPage}>All builds</a>
       </p>
@@ -54,7 +51,7 @@ const day = (date: string) =>
             note.textContent = missing ? `There is no build for ${missing}.` : "";
           };
           const touch = /Android|iPhone|iPad|iPod|Mobile/.test(agent) || (/Mac/.test(agent) && navigator.maxTouchPoints > 1);
-          if (touch) recommend(null, "phones and tablets");
+          if (touch) recommend(null);
           else if (/Mac/.test(agent)) recommend(null, "Mac");
           else if (/aarch64|arm64|armv\d/i.test(`${agent} ${navigator.platform}`)) recommend(null, "ARM processors");
           else if (/Windows/.test(agent)) recommend("windows");
@@ -71,10 +68,6 @@ const day = (date: string) =>
   ) : (
     <div class="downloads">
       <p class="waiting">Not released yet</p>
-      <dl>
-        <div><dt>Systems</dt><dd>Windows, Linux</dd></div>
-        <div><dt>Processor</dt><dd>Intel Core or Ryzen, 2015+</dd></div>
-      </dl>
     </div>
   )
 }
